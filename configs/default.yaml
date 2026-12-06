@@ -1,0 +1,39 @@
+seed: 0
+sam2:
+  model_id: facebook/sam2.1-hiera-small   # Apache-2.0; HF transformers-native port (no sam2 package needed)
+device: auto                              # auto = cuda if available else cpu
+grounding:
+  model_id: IDEA-Research/grounding-dino-tiny   # Apache-2.0
+  box_threshold: 0.35
+  text_threshold: 0.25
+refine:
+  ref_side: 640       # pixel values below are for a 640 px long side and scale with the image
+  dilate_px: 15        # grow the mask so the object's edge/halo is inpainted too
+  down_px: 0           # >0 extends the mask downward to cover cast shadows
+  feather_sigma: 5     # soft edge used for blending the result back
+  fill_holes: true
+lama:
+  url: https://github.com/enesmsahin/simple-lama-inpainting/releases/download/v0.1.0/big-lama.pt   # big-lama, TorchScript, Apache-2.0
+  path: checkpoints/big-lama.pt
+  max_side: 512        # LaMa runs on a downscaled copy if the image is larger (VRAM); result is pasted back at full res
+blend:
+  ring_px: 25          # width of the ring around the mask used for colour matching
+sd:
+  model_id: stable-diffusion-v1-5/stable-diffusion-inpainting   # CreativeML OpenRAIL-M
+  steps: 30
+  guidance: 7.5
+  work_res: 512            # SD 1.5's native resolution
+  context: 0.3             # crop = mask bbox + 30% of its larger side on every side
+  min_crop: 192            # never crop smaller than this (tiny masks still need context)
+  prompt: "empty background, seamless, natural"
+  negative_prompt: "person, animal, object, text, watermark, logo, blurry"
+evalset:
+  n: 200
+  dir: data/evalset
+  obj_area: [8000, 60000]       # COCO object polygon area (px) range for pasted objects
+  obj_size_frac: [0.12, 0.35]   # pasted object's larger side as a fraction of the background's shorter side
+eval:
+  ablation_n: 50                # ablations run on the first N triplets (SD is ~5 s/image)
+  dilations: [0, 5, 15, 30]
+  steps: [10, 20, 30, 50]
+  contexts: [0.1, 0.3, 0.6, 1.0]   # crop padding as a fraction of the mask's larger side

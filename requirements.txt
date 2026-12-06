@@ -1,0 +1,19 @@
+# Versions pinned after first successful run (see PROGRESS.md). Install torch with CUDA first:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+numpy
+pillow
+opencv-python
+scipy
+pyyaml
+tqdm
+torch
+torchvision
+transformers>=4.56   # native Sam2Model
+diffusers
+accelerate
+lpips
+scikit-image
+pycocotools
+gradio
+pytest
+# SAM 2 comes from transformers (no sam2 package). LaMa installer confirmed at M4.
